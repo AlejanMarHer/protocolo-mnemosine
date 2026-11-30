@@ -926,6 +926,74 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* Portada: partida guardada */
+    .splash-save-line {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-style: normal;
+      color: var(--ok);
+      border: 1px dashed rgba(74, 222, 128, 0.45);
+      padding: 0.45rem 0.7rem;
+    }
+    .splash-save-line[hidden] { display: none; }
+
+    /* Foco visible para teclado */
+    button:focus-visible, .pick-item:focus-visible, [data-map-room]:focus-visible, input:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* Barra inferior para teléfono */
+    .mobile-dock { display: none; }
+
+    @media (max-width: 780px) {
+      header { position: relative; padding: 0.6rem 0.9rem; }
+      .hud-stats { gap: 0.4rem; font-size: 0.66rem; }
+      .main-stage { order: 1; padding: 1rem 1rem 2rem; }
+      .main-stage .result-box { scroll-margin-top: 12px; }
+      .sidebar-left { order: 2; }
+      .sidebar-right { order: 3; }
+      body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+      .mobile-dock {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 700;
+        background: rgba(10, 11, 14, 0.97);
+        border-top: 1px solid var(--border-strong);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .mobile-dock button {
+        background: none;
+        border: none;
+        border-top: 2px solid transparent;
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+        font-size: 0.6rem;
+        letter-spacing: 0.04em;
+        padding: 0.55rem 0.1rem 0.6rem;
+        min-height: 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2rem;
+        cursor: pointer;
+      }
+      .mobile-dock button .dock-icon { font-size: 1.05rem; line-height: 1; }
+      .mobile-dock button.active { color: var(--amber); border-top-color: var(--amber); }
+      .mobile-dock button.dock-tribunal { color: #FCA5A5; }
+      .mobile-dock button:disabled { color: var(--text-dim); opacity: 0.5; cursor: not-allowed; }
+
+      .narration-bar { bottom: calc(72px + env(safe-area-inset-bottom)); }
+      .glitch-toast {
+        left: 0.75rem; right: 0.75rem; max-width: none;
+        bottom: calc(72px + env(safe-area-inset-bottom));
+      }
+    }
   </style>
 </head>
 <body>
@@ -945,9 +1013,11 @@
       <div class="quote-block">
         "Si lees esto, estoy muerto en La Bóveda. Uno de los cuatro lo hizo. No confíes en nadie. — Dr. Adrián Valdés."
       </div>
+      <div class="splash-save-line" id="splash-save-line" hidden></div>
       <div style="display:flex; flex-wrap:wrap; gap:0.8rem; margin-top:0.4rem;">
         <button class="primary-btn" id="btn-start-game">ABRIR EXPEDIENTE (CON SONIDO Y NARRACIÓN)</button>
         <button class="btn-small" id="btn-start-silent" style="padding:0.78rem 1rem;">INICIAR EN SILENCIO</button>
+        <button class="btn-small" id="btn-start-fresh" style="padding:0.78rem 1rem;" hidden>EMPEZAR DE CERO</button>
       </div>
       <p style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dim);">
         Incluye: Plano arquitectónico interactivo · Retratos noir · Terminal S.I.L.A.S. · Tablero de deducción · Reconstructor temporal · 6 Finales.
@@ -966,8 +1036,9 @@
       <div class="hud-pill">HORA: <strong id="hud-clock">23:40</strong></div>
       <div class="hud-pill">COARTADAS: <strong id="hud-alibis">0/4</strong></div>
       <div class="hud-pill danger">ANOMALÍAS: <strong id="hud-meta">0/5</strong></div>
-      <button class="btn-small active-toggle" id="btn-rain">LLUVIA: ON</button>
-      <button class="btn-small active-toggle" id="btn-voice">VOZ: ON</button>
+      <button class="btn-small active-toggle" id="btn-rain" title="Sonido de lluvia de fondo" aria-pressed="true">AMBIENTE: ON</button>
+      <button class="btn-small active-toggle" id="btn-sfx" title="Pitidos e interferencias" aria-pressed="true">EFECTOS: ON</button>
+      <button class="btn-small active-toggle" id="btn-voice" title="Narración automática" aria-pressed="true">VOZ: ON</button>
       <button class="btn-small" id="btn-endings">FINALES (0/6)</button>
       <button class="btn-small" id="btn-reset">REINICIAR</button>
     </div>
@@ -1050,6 +1121,16 @@
     </aside>
   </div>
 
+  <!-- BARRA INFERIOR (SOLO TELÉFONO) -->
+  <nav class="mobile-dock" id="mobile-dock" aria-label="Navegación rápida">
+    <button data-dock="salas"><span class="dock-icon">▦</span>SALAS</button>
+    <button data-dock="mapa"><span class="dock-icon">⌗</span>PLANO</button>
+    <button data-dock="silas"><span class="dock-icon">&gt;_</span>S.I.L.A.S.</button>
+    <button data-dock="deduction"><span class="dock-icon">⚖</span>TABLERO</button>
+    <button data-dock="timeline"><span class="dock-icon">◷</span>TIEMPO</button>
+    <button data-dock="tribunal" class="dock-tribunal" id="dock-tribunal" disabled><span class="dock-icon">⚑</span>TRIBUNAL</button>
+  </nav>
+
   <!-- FLOATING NARRATION BAR -->
   <div class="narration-bar" id="narration-bar">
     <div class="eq-bars"><span></span><span></span><span></span><span></span></div>
@@ -1112,6 +1193,7 @@
      AUDIO ENGINE (PROCEDURAL RAIN + SFX) & NARRATOR (WEB SPEECH API)
      ========================================================================= */
   let rainEnabled = true;
+  let sfxEnabled = true;
   let voiceEnabled = true;
   let audioCtx = null;
   let rainNode = null;
@@ -1171,7 +1253,7 @@
   }
 
   function playBeep(freq = 540, duration = 0.055, type = 'sine', vol = 0.035) {
-    if (!rainEnabled) return;
+    if (!sfxEnabled) return;
     const ctx = initAudio();
     if (!ctx) return;
     const osc = ctx.createOscillator();
@@ -1187,7 +1269,7 @@
   }
 
   function playGlitchSound() {
-    if (!rainEnabled) return;
+    if (!sfxEnabled) return;
     [140, 88, 320, 68].forEach((f, i) => setTimeout(() => playBeep(f, 0.075, 'sawtooth', 0.045), i * 52));
   }
 
@@ -1754,6 +1836,7 @@
       metaUnlocked: [],
       timelineOffset: 0,
       timelineCalibrated: false,
+      auditAdminRun: false,
       silasLogs: [
         '<span class="t-amber">S.I.L.A.S. v4.2 // SISTEMA INTEGRADO DE LOGÍSTICA Y ARCHIVO SEGURO</span>',
         '<span class="t-dim">Instituto Forense San Marcos — Modo respaldo eléctrico activo.</span>',
@@ -1770,7 +1853,11 @@
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return createInitialState();
-      return { ...createInitialState(), ...JSON.parse(raw) };
+      const loaded = { ...createInitialState(), ...JSON.parse(raw) };
+      if (loaded.evidence.includes('ev_audit_admin')) loaded.auditAdminRun = true;
+      // Limpia HTML que versiones anteriores pudieron guardar desde la terminal.
+      loaded.silasLogs = loaded.silasLogs.map(l => l.replace(/<(?!\/?span\b)[^>]*>/gi, ''));
+      return loaded;
     } catch { return createInitialState(); }
   }
 
@@ -1792,6 +1879,33 @@
   }
 
   let state = loadState();
+  const hadSavedGame = (() => { try { return !!localStorage.getItem(SAVE_KEY); } catch { return false; } })();
+
+  function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function isMobile() { return window.matchMedia('(max-width: 780px)').matches; }
+
+  // Lleva la vista al inicio del escenario central (útil en teléfono, donde va primero).
+  function scrollToStage() {
+    const stage = document.getElementById('main-stage');
+    const header = document.querySelector('header');
+    const sticky = getComputedStyle(header).position === 'sticky';
+    const top = stage.getBoundingClientRect().top + window.scrollY - (sticky ? header.offsetHeight : 0);
+    window.scrollTo({ top: Math.max(0, top - 8), behavior: 'smooth' });
+  }
+
+  // Muestra el último resultado si quedó fuera de la pantalla.
+  function revealResult() {
+    const boxes = document.querySelectorAll('#main-stage .result-box');
+    const last = boxes[boxes.length - 1];
+    if (!last) return;
+    const r = last.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > window.innerHeight - (isMobile() ? 72 : 0)) {
+      last.scrollIntoView({ behavior: 'smooth', block: isMobile() ? 'start' : 'nearest' });
+    }
+  }
 
   function formatMinutes(totalMin) {
     const m = ((totalMin % 1440) + 1440) % 1440;
@@ -1872,6 +1986,7 @@
     const btnTrib = document.getElementById('btn-open-tribunal');
     const hint = document.getElementById('tribunal-hint');
     btnTrib.disabled = !canCallTribunal();
+    document.getElementById('dock-tribunal').disabled = btnTrib.disabled;
     if (!btnTrib.disabled) {
       hint.textContent = state.metaUnlocked.length >= 4
         ? 'Refuerzos a 10 min. Anomalías críticas detectadas en el expediente.'
@@ -1901,6 +2016,10 @@
     document.querySelectorAll('.tool-btn').forEach(btn => {
       btn.classList.toggle('active', state.view === btn.dataset.view);
     });
+    document.querySelectorAll('#mobile-dock [data-dock]').forEach(btn => {
+      const v = btn.dataset.dock;
+      btn.classList.toggle('active', v === 'salas' ? !!ROOMS[state.view] : v === state.view);
+    });
   }
 
   function navigateTo(viewId) {
@@ -1910,6 +2029,7 @@
     if (ROOMS[viewId]) state.lastRoom = viewId;
     state.lastResult = null;
     renderAll();
+    scrollToStage();
   }
 
   function renderDossier() {
@@ -1950,6 +2070,15 @@
     else if (state.view === 'silas') renderSilas(stage);
     else if (state.view === 'deduction') renderDeduction(stage);
     else if (state.view === 'timeline') renderTimeline(stage);
+
+    // Elementos clicables que no son botones: accesibles también con teclado.
+    stage.querySelectorAll('[data-map-room], .pick-item').forEach(el => {
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('role', 'button');
+      el.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.onclick && el.onclick(e); }
+      };
+    });
   }
 
   /* =========================================================================
@@ -2156,6 +2285,7 @@
           text: 'El humo químico y la humedad cubren el vidrio negro con un vaho espeso. Apenas distingues una silueta difusa antes de que un pinchazo en la sien derecha te obligue a apartar la mirada. (Revisa antes todo el interior de tu sedán).'
         };
         renderAll();
+        revealResult();
         return;
       } else {
         if (!state.inspected.includes(hs.id)) state.inspected.push(hs.id);
@@ -2168,6 +2298,7 @@
         triggerGlitch('Tu respiración se detiene frente al vidrio. Las facciones que ves no coinciden con la fotografía del Inspector Elías Mora.');
         speakText(state.lastResult.text, 'narrator');
         renderAll();
+        revealResult();
         return;
       }
     }
@@ -2186,6 +2317,7 @@
     state.lastResult = { label: `INSPECCIÓN // ${hs.title.toUpperCase()}`, text: hs.result };
     updateProgression();
     renderAll();
+    revealResult();
   }
 
   function renderInterrogationContent() {
@@ -2307,6 +2439,7 @@
           playBeep(500, 0.045);
         }
         renderAll();
+        revealResult();
       };
     });
   }
@@ -2349,7 +2482,11 @@
     document.getElementById('terminal-form').onsubmit = (e) => {
       e.preventDefault();
       const val = document.getElementById('terminal-input').value.trim();
-      if (val) executeSilasCommand(val.toUpperCase());
+      if (val) {
+        executeSilasCommand(val.toUpperCase());
+        const inp = document.getElementById('terminal-input');
+        if (inp && window.matchMedia('(min-width: 781px)').matches) inp.focus();
+      }
     };
   }
 
@@ -2366,16 +2503,22 @@
     }, 650);
   }
 
-  function executeSilasCommand(rawCmd) {
-    const cmd = rawCmd.trim().toUpperCase();
-    state.silasLogs.push(`\n<span class="t-amber">&gt; ${cmd}</span>`);
+  function silasError(msg) {
+    playBeep(220, 0.08, 'sawtooth', 0.03);
+    state.silasLogs.push(`<span class="t-red">${msg}</span>`);
+    renderAll();
+  }
 
-    if (cmd === 'CLEAR') {
+  function executeSilasCommand(rawCmd) {
+    const cmd = rawCmd.trim().toUpperCase().slice(0, 80);
+    state.silasLogs.push(`\n<span class="t-amber">&gt; ${escapeHTML(cmd)}</span>`);
+
+    if (cmd === 'CLEAR' || cmd === 'LIMPIAR') {
       state.silasLogs = ['<span class="t-dim">Consola depurada. S.I.L.A.S. en espera.</span>'];
       renderAll(); return;
     }
-    if (cmd === 'HELP') {
-      state.silasLogs.push('Módulos: LOG_ACCESOS | LOG_ELECTRICO | LOG_VENTILACION | AUTOPSIA | AUDIO_CINTA | AUDIT_ADMIN | ESPECTROGRAMA | CLEAR');
+    if (cmd === 'HELP' || cmd === 'AYUDA') {
+      state.silasLogs.push('Módulos: LOG_ACCESOS | LOG_ELECTRICO | LOG_VENTILACION | AUTOPSIA | AUDIO_CINTA | AUDIT_ADMIN | ESPECTROGRAMA | CLEAR (o LIMPIAR)');
       renderAll(); return;
     }
     if (cmd === 'LOG_ACCESOS') {
@@ -2408,6 +2551,9 @@
       renderAll(); return;
     }
     if (cmd === 'AUTOPSIA') {
+      if (!state.inspected.includes('hs_cadaver')) {
+        return silasError('ERROR: Sin muestra biométrica. Inspecciona primero el cadáver en La Bóveda.');
+      }
       addEvidence('ev_autopsia');
       state.silasLogs.push(
         '<span class="t-green">[ESCÁNER BIOMÉDICO PRELIMINAR — CADÁVER EN LA BÓVEDA]</span>',
@@ -2435,6 +2581,10 @@
       renderAll(); flashSilasAdmin(); return;
     }
     if (cmd === 'AUDIT_ADMIN') {
+      if (!state.evidence.includes('ev_autopsia') || !state.evidence.includes('ev_log_accesos')) {
+        return silasError('ACCESO RESTRINGIDO: La auditoría de kernel exige un expediente abierto. Ejecuta antes AUTOPSIA y LOG_ACCESOS.');
+      }
+      state.auditAdminRun = true;
       state.silasLogs.push(
         '<span class="t-red">[AUDITORÍA DE KERNEL — PRIVILEGIOS ADMIN_00]</span>',
         '  23:42 (S.I.L.A.S.) — COMANDO DE VOZ: <span class="t-amber">ADMIN_00</span>',
@@ -2446,6 +2596,9 @@
       renderAll(); flashSilasAdmin(); return;
     }
     if (cmd === 'ESPECTROGRAMA') {
+      if (!state.auditAdminRun) {
+        return silasError('ERROR: No hay muestra de referencia. Ejecuta primero AUDIT_ADMIN para cargar el comando de voz archivado.');
+      }
       addEvidence('ev_audit_admin');
       state.silasLogs.push(
         '<span class="t-red">[COTEJO DE ESPECTROGRAMA VOCAL COMPLETADO]</span>',
@@ -2560,7 +2713,11 @@
     const picked = state.selectedEvidenceBoard;
     if (state.brokenAlibis.includes(s.id)) {
       state.lastResult = { label: 'COARTADA YA ROTA', text: `Ya quebraste la coartada de ${s.name}.` };
-      renderAll(); return;
+      renderAll(); revealResult(); return;
+    }
+    if (!state.selectedEvidenceBoard.length) {
+      state.lastResult = { label: 'SIN PRUEBAS', text: 'Marca primero en la columna derecha las pruebas que contradicen la declaración.' };
+      renderAll(); revealResult(); return;
     }
     const req = s.requiredEvidence;
     const exact = req.every(r => picked.includes(r)) && picked.length === req.length;
@@ -2579,6 +2736,7 @@
       state.lastResult = { label: 'SIN CONTRADICCIÓN', text: `${s.name} descarta esas pruebas sin inmutarse.` };
     }
     renderAll();
+    revealResult();
   }
 
   function submitAnomalyCross() {
@@ -2587,43 +2745,59 @@
 
     if (has('ev_generador') && has('ev_log_electrico')) {
       state.lastResult = { label: 'DESFASE DETECTADO', text: 'El generador físico marca 23:10 y S.I.L.A.S. marca 23:30. Ve al módulo "Línea Temporal" y calibra el reloj en -20 minutos para confirmar la Anomalía #1.' };
-      renderAll(); return;
+      renderAll(); revealResult(); return;
     }
     if (has('ev_autopsia') && has('ev_sangre_gasa') && has('ev_tarjeta_medica')) {
       const newly = unlockMeta('meta_sangre');
       state.selectedEvidenceBoard = [];
       state.lastResult = { blood: true, label: newly ? 'ANOMALÍA #2 CONFIRMADA // SANGRE Y CLAVÍCULA' : 'ANOMALÍA #2 YA CONFIRMADA', text: 'El cadáver tiene sangre O- y fractura consolidada de clavícula izquierda (idénticos a la Tarjeta Médica de Elías Mora). Tu propia sangre en la gasa es AB+, igual que la reserva de Adrián Valdés.' };
-      renderAll(); return;
+      renderAll(); revealResult(); return;
     }
     if (has('ev_autopsia') && has('ev_historia_clinica')) {
       const newly = unlockMeta('meta_conac');
       state.selectedEvidenceBoard = [];
       state.lastResult = { blood: true, label: newly ? 'ANOMALÍA #3 CONFIRMADA // EL COÑAC IMPOSIBLE' : 'ANOMALÍA #3 YA CONFIRMADA', text: 'El cadáver bebió coñac sedado, pero la Historia Clínica de Adrián Valdés demuestra alergia severa a sulfitos y prohibición absoluta de alcohol añejo. Valdés no bebió esa copa.' };
-      renderAll(); return;
+      renderAll(); revealResult(); return;
     }
     if (has('ev_audit_admin') && has('ev_conducto')) {
       const newly = unlockMeta('meta_admin');
       state.selectedEvidenceBoard = [];
       state.lastResult = { blood: true, label: newly ? 'ANOMALÍA #4 CONFIRMADA // ADMIN_00 Y CONDUCTO' : 'ANOMALÍA #4 YA CONFIRMADA', text: 'A las 23:42 S.I.L.A.S. se intercambió VALDES_ID por MORA_ID con una voz idéntica a la tuya (99.84%) y el autor abandonó La Bóveda por el conducto acústico.' };
-      renderAll(); return;
+      renderAll(); revealResult(); return;
     }
     if (has('ev_orden_captura') && has('ev_reflejo')) {
       const newly = unlockMeta('meta_foto');
       state.selectedEvidenceBoard = [];
       state.lastResult = { blood: true, label: newly ? 'ANOMALÍA #5 CONFIRMADA // ORDEN DE CAPTURA Y ROSTRO' : 'ANOMALÍA #5 YA CONFIRMADA', text: 'El verdadero Inspector Elías Mora (pelirrojo, 45 años) llegó a arrestar a Valdés. El rostro demacrado y cicatrizado que refleja el vidrio de La Bóveda no es suyo.' };
-      renderAll(); return;
+      renderAll(); revealResult(); return;
     }
 
     playBeep(185, 0.09, 'sawtooth', 0.03);
     state.lastResult = { label: 'CRUCE NO CONCLUYENTE', text: 'Prueba cruzar marcadores biológicos (Autopsia + Tarjeta Médica + Sangre AB+), clínicos (Autopsia + Historia Clínica), técnicos (Auditoría ADMIN_00 + Conducto Acústico) o de identidad (Orden de Captura + Reflejo).' };
     renderAll();
+    revealResult();
+  }
+
+  function timelineRowsHTML() {
+    return TIMELINE_EVENTS
+      .filter(ev => state.evidence.includes(ev.req))
+      .map(ev => ({ ...ev, adjusted: ev.src === 'silas' ? ev.rawMin + state.timelineOffset : ev.rawMin }))
+      .sort((a, b) => a.adjusted - b.adjusted)
+      .map(ev => `
+            <tr>
+              <td style="color:${ev.src === 'silas' ? 'var(--amber)' : '#93C5FD'}; font-weight:700;">${formatMinutes(ev.adjusted)}</td>
+              <td><span class="tag-src ${ev.src}">${ev.src === 'silas' ? 'S.I.L.A.S.' : 'FÍSICO'}</span></td>
+              <td style="color:var(--text-dim);">${formatMinutes(ev.rawMin)}</td>
+              <td style="font-family:var(--font-sans);">${ev.label}</td>
+            </tr>
+          `).join('');
+  }
+
+  function offsetLabel() {
+    return `${state.timelineOffset > 0 ? '+' : ''}${state.timelineOffset} min`;
   }
 
   function renderTimeline(stage) {
-    const visible = TIMELINE_EVENTS
-      .filter(ev => state.evidence.includes(ev.req))
-      .map(ev => ({ ...ev, adjusted: ev.src === 'silas' ? ev.rawMin + state.timelineOffset : ev.rawMin }))
-      .sort((a, b) => a.adjusted - b.adjusted);
     const hasBoth = state.evidence.includes('ev_generador') && state.evidence.includes('ev_log_electrico');
 
     stage.innerHTML = `
@@ -2634,39 +2808,36 @@
       <div class="hint-line">Compensa el reloj de S.I.L.A.S. hasta alinear el microcorte eléctrico con el medidor analógico físico (23:10) y pulsa Verificar.</div>
       <div class="timeline-controls">
         <div>
-          <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">COMPENSACIÓN SOBRE HORA S.I.L.A.S.</div>
+          <label for="offset-slider" style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">COMPENSACIÓN SOBRE HORA S.I.L.A.S.</label>
           <div style="display:flex; align-items:center; gap:0.75rem; margin-top:0.4rem;">
-            <input type="range" id="offset-slider" min="-30" max="30" step="5" value="${state.timelineOffset}" style="width:200px; accent-color:var(--amber);" />
-            <strong style="font-family:var(--font-mono); color:var(--amber); min-width:72px;">${state.timelineOffset > 0 ? '+' : ''}${state.timelineOffset} min</strong>
+            <input type="range" id="offset-slider" min="-30" max="30" step="5" value="${state.timelineOffset}" style="width:min(220px, 55vw); accent-color:var(--amber);" />
+            <strong id="offset-label" style="font-family:var(--font-mono); color:var(--amber); min-width:72px;">${offsetLabel()}</strong>
           </div>
         </div>
         <button class="primary-btn" id="btn-verify-timeline">VERIFICAR SINCRONIZACIÓN</button>
       </div>
       ${state.lastResult ? `<div class="result-box ${state.lastResult.blood ? 'blood-accent' : ''}"><div class="result-header"><span class="result-label">${state.lastResult.label}</span></div><div class="result-text">${state.lastResult.text}</div></div>` : ''}
-      <table class="timeline-table">
-        <thead><tr><th style="width:92px;">Hora Calc.</th><th style="width:92px;">Origen</th><th style="width:92px;">Hora Bruta</th><th>Evento</th></tr></thead>
-        <tbody>
-          ${visible.map(ev => `
-            <tr>
-              <td style="color:${ev.src === 'silas' ? 'var(--amber)' : '#93C5FD'}; font-weight:700;">${formatMinutes(ev.adjusted)}</td>
-              <td><span class="tag-src ${ev.src}">${ev.src === 'silas' ? 'S.I.L.A.S.' : 'FÍSICO'}</span></td>
-              <td style="color:var(--text-dim);">${formatMinutes(ev.rawMin)}</td>
-              <td style="font-family:var(--font-sans);">${ev.label}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
+      <div style="overflow-x:auto;">
+        <table class="timeline-table" style="min-width:520px;">
+          <thead><tr><th style="width:92px;">Hora Calc.</th><th style="width:92px;">Origen</th><th style="width:92px;">Hora Bruta</th><th>Evento</th></tr></thead>
+          <tbody id="timeline-body">${timelineRowsHTML()}</tbody>
+        </table>
+      </div>
     `;
 
-    document.getElementById('offset-slider').oninput = (e) => {
+    // Al arrastrar solo se actualizan la etiqueta y la tabla: el deslizador no se reemplaza.
+    const slider = document.getElementById('offset-slider');
+    slider.oninput = (e) => {
       state.timelineOffset = Number(e.target.value);
       playBeep(360 + state.timelineOffset * 4, 0.025);
-      renderMainStage();
+      document.getElementById('offset-label').textContent = offsetLabel();
+      document.getElementById('timeline-body').innerHTML = timelineRowsHTML();
     };
+    slider.onchange = saveState;
     document.getElementById('btn-verify-timeline').onclick = () => {
       if (!hasBoth) {
         state.lastResult = { label: 'FALTAN REGISTROS', text: 'Necesitas inspeccionar el Medidor Analógico del Generador (Sótano) y ejecutar LOG_ELECTRICO en S.I.L.A.S.' };
-        renderAll(); return;
+        renderAll(); revealResult(); return;
       }
       if (state.timelineOffset === -20) {
         state.timelineCalibrated = true;
@@ -2677,6 +2848,7 @@
         state.lastResult = { label: 'DESFASE INCORRECTO', text: `Con ${state.timelineOffset} min el corte queda en ${formatMinutes(23 * 60 + 30 + state.timelineOffset)}, no en 23:10.` };
       }
       renderAll();
+      revealResult();
     };
   }
 
@@ -2871,10 +3043,46 @@
     document.getElementById('btn-new-run').onclick = resetGame;
   }
 
+  let lastFocusBeforeModal = null;
+
   function closeModal() {
     stopSpeech();
-    document.getElementById('modal-backdrop').classList.remove('open');
+    const backdrop = document.getElementById('modal-backdrop');
+    if (!backdrop.classList.contains('open')) return;
+    backdrop.classList.remove('open');
+    if (lastFocusBeforeModal && document.contains(lastFocusBeforeModal)) lastFocusBeforeModal.focus();
+    lastFocusBeforeModal = null;
   }
+
+  // Al abrir cualquier ventana: recuerda el foco y lo pasa al primer botón de la ventana.
+  new MutationObserver(() => {
+    const backdrop = document.getElementById('modal-backdrop');
+    if (!backdrop.classList.contains('open')) return;
+    if (!lastFocusBeforeModal) lastFocusBeforeModal = document.activeElement;
+    const card = document.getElementById('modal-card');
+    card.scrollTop = 0;
+    backdrop.scrollTop = 0;
+    const first = card.querySelector('button');
+    if (first && !card.contains(document.activeElement)) first.focus({ preventScroll: true });
+  }).observe(document.getElementById('modal-backdrop'), { attributes: true, attributeFilter: ['class'], subtree: false });
+  new MutationObserver(() => {
+    if (!document.getElementById('modal-backdrop').classList.contains('open')) return;
+    const card = document.getElementById('modal-card');
+    card.scrollTop = 0;
+    document.getElementById('modal-backdrop').scrollTop = 0;
+    const first = card.querySelector('button');
+    if (first) first.focus({ preventScroll: true });
+  }).observe(document.getElementById('modal-card'), { childList: true });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (document.getElementById('modal-backdrop').classList.contains('open')) {
+      e.preventDefault();
+      closeModal();
+    } else {
+      stopSpeech();
+    }
+  });
 
   function resetGame() {
     closeModal();
@@ -2886,9 +3094,39 @@
   /* =========================================================================
      GLOBAL CONTROLS & INIT
      ========================================================================= */
-  document.getElementById('btn-start-game').onclick = () => {
-    rainEnabled = true; voiceEnabled = true;
+  function setToggle(id, label, on) {
+    const b = document.getElementById(id);
+    b.textContent = `${label}: ${on ? 'ON' : 'OFF'}`;
+    b.classList.toggle('active-toggle', on);
+    b.setAttribute('aria-pressed', String(on));
+  }
+
+  function syncSoundToggles() {
+    setToggle('btn-rain', 'AMBIENTE', rainEnabled);
+    setToggle('btn-sfx', 'EFECTOS', sfxEnabled);
+    setToggle('btn-voice', 'VOZ', voiceEnabled);
+  }
+
+  function hideSplash() {
     document.getElementById('splash-screen').classList.add('hidden');
+    window.scrollTo({ top: 0 });
+  }
+
+  const ACT_NAMES = { 1: 'Acto I', 2: 'Acto II', 3: 'Acto III', 4: 'Acto IV' };
+  const hasProgress = hadSavedGame && (state.evidence.length > 1 || state.inspected.length > 1 || state.talkedSuspects.length > 0);
+  if (hasProgress) {
+    const line = document.getElementById('splash-save-line');
+    line.textContent = `EXPEDIENTE GUARDADO // ${ACT_NAMES[state.act] || 'Acto I'} · ${state.evidence.length} evidencias · ${state.brokenAlibis.length}/4 coartadas · ${state.metaUnlocked.length}/5 anomalías`;
+    line.hidden = false;
+    document.getElementById('btn-start-game').textContent = 'CONTINUAR EXPEDIENTE (CON SONIDO)';
+    document.getElementById('btn-start-silent').textContent = 'CONTINUAR EN SILENCIO';
+    document.getElementById('btn-start-fresh').hidden = false;
+  }
+
+  document.getElementById('btn-start-game').onclick = () => {
+    rainEnabled = true; sfxEnabled = true; voiceEnabled = true;
+    syncSoundToggles();
+    hideSplash();
     startRainAmbience();
     playBeep(520, 0.08);
     if (state.view === 'sedan' && state.evidence.length === 1) {
@@ -2897,27 +3135,49 @@
   };
 
   document.getElementById('btn-start-silent').onclick = () => {
-    rainEnabled = false; voiceEnabled = false;
-    document.getElementById('btn-rain').textContent = 'LLUVIA: OFF';
-    document.getElementById('btn-rain').classList.remove('active-toggle');
-    document.getElementById('btn-voice').textContent = 'VOZ: OFF';
-    document.getElementById('btn-voice').classList.remove('active-toggle');
-    document.getElementById('splash-screen').classList.add('hidden');
+    rainEnabled = false; sfxEnabled = false; voiceEnabled = false;
+    syncSoundToggles();
+    hideSplash();
   };
 
-  document.getElementById('btn-rain').onclick = (e) => {
+  document.getElementById('btn-start-fresh').onclick = () => {
+    if (!confirm('¿Empezar un expediente nuevo? Se borrará la partida guardada (los finales descubiertos se conservan).')) return;
+    resetGame();
+    document.getElementById('splash-save-line').hidden = true;
+    document.getElementById('btn-start-fresh').hidden = true;
+    document.getElementById('btn-start-game').textContent = 'ABRIR EXPEDIENTE (CON SONIDO Y NARRACIÓN)';
+    document.getElementById('btn-start-silent').textContent = 'INICIAR EN SILENCIO';
+  };
+
+  document.getElementById('btn-rain').onclick = () => {
     rainEnabled = !rainEnabled;
-    e.target.textContent = `LLUVIA: ${rainEnabled ? 'ON' : 'OFF'}`;
-    e.target.classList.toggle('active-toggle', rainEnabled);
+    syncSoundToggles();
     if (rainEnabled) startRainAmbience(); else stopRainAmbience();
   };
 
-  document.getElementById('btn-voice').onclick = (e) => {
+  document.getElementById('btn-sfx').onclick = () => {
+    sfxEnabled = !sfxEnabled;
+    syncSoundToggles();
+    playBeep(520, 0.05);
+  };
+
+  document.getElementById('btn-voice').onclick = () => {
     voiceEnabled = !voiceEnabled;
-    e.target.textContent = `VOZ: ${voiceEnabled ? 'ON' : 'OFF'}`;
-    e.target.classList.toggle('active-toggle', voiceEnabled);
+    syncSoundToggles();
     if (!voiceEnabled) stopSpeech();
   };
+
+  document.querySelectorAll('#mobile-dock [data-dock]').forEach(btn => {
+    btn.onclick = () => {
+      const v = btn.dataset.dock;
+      if (v === 'tribunal') { if (canCallTribunal()) openTribunalModal(); return; }
+      if (v === 'salas') {
+        document.getElementById('room-nav').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      navigateTo(v);
+    };
+  });
 
   document.getElementById('btn-stop-speech').onclick = stopSpeech;
   document.getElementById('btn-endings').onclick = openEndingsGallery;
