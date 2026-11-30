@@ -7,7 +7,7 @@ muerto en una cámara hermética. Uno de los cuatro invitados lo hizo… o eso d
 ## Cómo jugar
 
 1. Abre `protocolo-mnemosine-deluxe.html` en un navegador moderno (Chrome, Edge, Safari o Firefox).
-   No necesita instalación ni servidor; solo debe estar junto a la carpeta `imagenes/`.
+   No necesita instalación ni servidor; solo debe estar junto a las carpetas `imagenes/` y `audio/`.
 2. Elige **Abrir expediente** (con sonido y narración) o **Iniciar en silencio**.
 3. Investiga las salas, interroga a los sospechosos y consulta la terminal **S.I.L.A.S.**
 4. En el **Tablero de Contradicciones** cruza las pruebas para quebrar coartadas y confirmar anomalías.
@@ -35,7 +35,11 @@ navegador elimina la partida.
 - HTML, CSS y JavaScript sin dependencias.
 - Ilustraciones: todas las escenas, retratos y la portada están en `imagenes/` (WebP), generadas con
   Blueprint Studio Asset Generator en estilo de novela gráfica noir (Style "Protocolo Mnemosine — Noir").
-- La narración usa la síntesis de voz del navegador (Web Speech API); su calidad depende de las voces
-  en español instaladas en el equipo.
+- Narración: las escenas, la presentación inicial, los sospechosos (presentaciones, respuestas y
+  confesiones), la cinta, el clímax y los finales están grabados con voces de ElevenLabs en `audio/`
+  (MP3), una voz por personaje. Lo que no tiene grabación (resultados de cada hallazgo, fichas de
+  evidencia y cuatro líneas de Héctor y Elena) usa la voz del navegador, eligiendo la más natural
+  disponible en español. Si se cambia un texto del juego, su audio deja de coincidir y se lee con la
+  voz del navegador hasta que se vuelva a grabar.
 - El sonido ambiente y los efectos se generan con Web Audio API.
 - Las tipografías se cargan desde Google Fonts; sin conexión, el juego usa las fuentes del sistema.

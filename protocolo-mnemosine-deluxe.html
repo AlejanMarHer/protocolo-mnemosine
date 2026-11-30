@@ -1319,37 +1319,115 @@
     tape:     { label: 'CASETE ANALÓGICO', pitch: 0.82, rate: 0.89 }
   };
 
+  // Narración grabada con ElevenLabs (carpeta audio/). La clave es un hash FNV-1a del texto
+  // limpio, así que un texto que cambie deja de coincidir y vuelve a la voz del navegador.
+  const AUDIO_CLIPS = {
+    '1f1goz4': 'escena-sedan',
+    '134uuxb': 'escena-boveda',
+    '10100lv': 'escena-salon',
+    '1vekru': 'escena-seguridad',
+    'uaxf1g': 'escena-despensa',
+    'xb0v9b': 'clara-intro',
+    'qaijno': 'clara-respuesta-1',
+    '2ycr7i': 'clara-respuesta-2',
+    'ud8x43': 'clara-confesion',
+    'zzlc1c': 'mateo-intro',
+    'zbu9h9': 'mateo-respuesta-1',
+    '13qkqb4': 'mateo-respuesta-2',
+    'v9okwy': 'mateo-confesion',
+    'k7oojg': 'hector-respuesta-1',
+    's2hqmz': 'hector-confesion',
+    '1e90p2g': 'elena-intro',
+    '1efiy9f': 'elena-confesion',
+    '1saeluk': 'intro',
+    '1sasu3q': 'cinta-lado-a',
+    '1rrlvor': 'cinta-lado-b',
+    '3iqo3j': 'epilogo-falso',
+    '1gh8w42': 'final-a',
+    '12l9cv8': 'final-b',
+    'tl615a': 'silas-espectrograma'
+  };
+
+  function cleanSpeech(text) {
+    return String(text).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function clipKey(clean) {
+    let h = 0x811c9dc5;
+    for (const ch of clean) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(36);
+  }
+
+  // Elige la voz del navegador más natural disponible en español.
+  let cachedVoice = null;
   function getSpanishVoice() {
     if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices();
-    return voices.find(v => /^es-(CO|MX|ES|AR|US)/i.test(v.lang)) || voices.find(v => /^es/i.test(v.lang)) || null;
+    if (cachedVoice) return cachedVoice;
+    const voices = window.speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang));
+    if (!voices.length) return null;
+    const score = (v) => {
+      let s = 0;
+      if (/natural|neural|online|premium|enhanced|wavenet/i.test(v.name)) s += 40;
+      if (/google/i.test(v.name)) s += 25;
+      if (/^es-(CO|419|MX|US|AR|CL|PE)/i.test(v.lang)) s += 12;
+      else if (/^es-ES/i.test(v.lang)) s += 6;
+      if (!v.localService) s += 4;
+      if (/compact|espeak/i.test(v.name)) s -= 30;
+      return s;
+    };
+    cachedVoice = voices.sort((a, b) => score(b) - score(a))[0];
+    return cachedVoice;
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.addEventListener?.('voiceschanged', () => { cachedVoice = null; });
+  }
+
+  let currentClip = null;
+
+  function duckRain(on) {
+    if (rainGain && audioCtx) rainGain.gain.setTargetAtTime(on ? 0.02 : 0.055, audioCtx.currentTime, 0.3);
   }
 
   function stopSpeech() {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (currentClip) { currentClip.pause(); currentClip = null; }
+    duckRain(false);
     document.getElementById('narration-bar').classList.remove('active');
   }
 
-  function speakText(text, profileKey = 'narrator', force = false) {
+  function speakWithBrowser(clean, profile, bar) {
     if (!('speechSynthesis' in window)) return;
-    if (!voiceEnabled && !force) return;
-    stopSpeech();
-    const clean = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!clean) return;
-    const profile = VOICE_PROFILES[profileKey] || VOICE_PROFILES.narrator;
     const utt = new SpeechSynthesisUtterance(clean);
     const v = getSpanishVoice();
     if (v) utt.voice = v;
     utt.lang = v ? v.lang : 'es-ES';
     utt.pitch = profile.pitch;
     utt.rate = profile.rate;
+    utt.onstart = () => { bar.classList.add('active'); duckRain(true); };
+    utt.onend = () => { bar.classList.remove('active'); duckRain(false); };
+    utt.onerror = () => { bar.classList.remove('active'); duckRain(false); };
+    window.speechSynthesis.speak(utt);
+  }
 
+  function speakText(text, profileKey = 'narrator', force = false) {
+    if (!voiceEnabled && !force) return;
+    stopSpeech();
+    const clean = cleanSpeech(text);
+    if (!clean) return;
+    const profile = VOICE_PROFILES[profileKey] || VOICE_PROFILES.narrator;
     const bar = document.getElementById('narration-bar');
     document.getElementById('narration-speaker').textContent = profile.label;
-    utt.onstart = () => bar.classList.add('active');
-    utt.onend = () => bar.classList.remove('active');
-    utt.onerror = () => bar.classList.remove('active');
-    window.speechSynthesis.speak(utt);
+
+    const file = AUDIO_CLIPS[clipKey(clean)];
+    if (!file) { speakWithBrowser(clean, profile, bar); return; }
+
+    const clip = new Audio(`audio/${file}.mp3`);
+    currentClip = clip;
+    const done = () => { if (currentClip === clip) { currentClip = null; bar.classList.remove('active'); duckRain(false); } };
+    clip.onended = done;
+    clip.onerror = () => { if (currentClip === clip) { currentClip = null; speakWithBrowser(clean, profile, bar); } };
+    clip.play().then(() => { if (currentClip === clip) { bar.classList.add('active'); duckRain(true); } })
+      .catch(() => { if (currentClip === clip) { currentClip = null; speakWithBrowser(clean, profile, bar); } });
   }
 
   /* =========================================================================
