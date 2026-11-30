@@ -1364,22 +1364,102 @@
     }
 
     if (id === 'clara') {
-      return `<svg viewBox="0 0 160 200" width="100%" height="100%">
-        ${grid}
-        <circle cx="80" cy="70" r="34" fill="#111319"/>
-        <path d="M30 200 C36 146, 56 136, 80 136 C104 136, 124 146, 130 200 Z" fill="#1E222D" stroke="${rim}" stroke-width="1.2"/>
-        <rect x="68" y="122" width="24" height="22" fill="#2A2E38"/>
-        <path d="M52 72 C52 44, 108 44, 108 72 L105 98 C102 118, 92 128, 80 128 C68 128, 58 118, 55 98 Z" fill="#C9C5BE"/>
-        <path d="M52 72 C52 44, 80 44, 80 44 L80 128 C68 128, 58 118, 55 98 Z" fill="#8C8984" opacity="0.55"/>
-        <path d="M47 68 C47 36, 113 36, 113 68 C108 52, 96 47, 80 48 C64 47, 52 52, 47 68 Z" fill="#171920"/>
-        <circle cx="80" cy="36" r="13" fill="#171920"/>
-        <g stroke="#111319" stroke-width="2.2" fill="rgba(224,159,62,0.12)">
-          <rect x="57" y="76" width="19" height="12" rx="2"/>
-          <rect x="84" y="76" width="19" height="12" rx="2"/>
-          <line x1="76" y1="81" x2="84" y2="81"/>
+      // Retrato noir de Clara: luz dura desde la derecha, persiana proyectada y gafas con reflejo.
+      const k = broken ? 'clr' : 'cla';
+      const light = broken ? '#F87171' : '#F2B35A';
+      return `<svg viewBox="0 0 160 200" width="100%" height="100%" role="img" aria-label="Retrato de la Dra. Clara Sotomayor">
+        <defs>
+          <linearGradient id="${k}-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#151821"/><stop offset="1" stop-color="#06070A"/>
+          </linearGradient>
+          <linearGradient id="${k}-skin" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#0D0C0C"/><stop offset="0.42" stop-color="#3B302A"/>
+            <stop offset="0.72" stop-color="#A68A74"/><stop offset="1" stop-color="#E4C8AE"/>
+          </linearGradient>
+          <linearGradient id="${k}-neck" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#090808"/><stop offset="1" stop-color="#6A5546"/>
+          </linearGradient>
+          <linearGradient id="${k}-coat" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#0E0F13"/><stop offset="0.55" stop-color="#4A4A4E"/><stop offset="1" stop-color="#B3AFA8"/>
+          </linearGradient>
+          <radialGradient id="${k}-vig" cx="0.58" cy="0.42" r="0.72">
+            <stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.8"/>
+          </radialGradient>
+          <clipPath id="${k}-clip"><rect width="160" height="200"/></clipPath>
+          <filter id="${k}-grain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" stitchTiles="stitch"/>
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.08 0"/>
+          </filter>
+        </defs>
+        <g clip-path="url(#${k}-clip)">
+          <rect width="160" height="200" fill="url(#${k}-bg)"/>
+
+          <!-- Ventana con lluvia al fondo -->
+          <rect x="10" y="14" width="44" height="66" fill="#0C111B" stroke="#1F2633"/>
+          <line x1="32" y1="14" x2="32" y2="80" stroke="#1F2633"/>
+          <g stroke="#93C5FD" stroke-opacity="0.28" stroke-width="0.7">
+            <line x1="16" y1="20" x2="14" y2="32"/><line x1="24" y1="40" x2="22" y2="52"/><line x1="38" y1="24" x2="36" y2="36"/>
+            <line x1="46" y1="50" x2="44" y2="62"/><line x1="18" y1="60" x2="16" y2="72"/><line x1="42" y1="66" x2="40" y2="78"/>
+          </g>
+
+          <!-- Bata y cuello alto -->
+          <path d="M16 200 C20 168, 40 150, 62 143 L80 160 L98 143 C120 150, 140 168, 144 200 Z" fill="url(#${k}-coat)"/>
+          <path d="M65 135 C69 146, 91 146, 95 135 L99 145 L80 163 L61 145 Z" fill="#1A1C23"/>
+          <path d="M62 143 L74 178 M98 143 L86 178" stroke="#07080A" stroke-width="1.4" opacity="0.8"/>
+          <rect x="105" y="160" width="15" height="9" rx="1" fill="#D9D4CC" opacity="0.75"/>
+          <line x1="108" y1="163.5" x2="117" y2="163.5" stroke="#4B5563" stroke-width="0.8"/>
+          <line x1="108" y1="166" x2="114" y2="166" stroke="#4B5563" stroke-width="0.8"/>
+
+          <!-- Cuello -->
+          <path d="M70 116 L69 139 L91 139 L90 116 Z" fill="url(#${k}-neck)"/>
+
+          <!-- Rostro -->
+          <path d="M57 80 C57 54, 103 54, 103 80 L101 99 C98 117, 89 125, 80 125 C71 125, 62 117, 59 99 Z" fill="url(#${k}-skin)"/>
+          <path d="M60 96 C63 112, 70 121, 79 124" stroke="#000" stroke-opacity="0.45" stroke-width="5" fill="none"/>
+
+          <!-- Cabello recogido en moño -->
+          <path d="M53 84 C49 52, 68 39, 80 39 C93 39, 112 50, 107 84 C105 68, 99 59, 88 57 C80 61, 66 61, 60 66 C56 72, 55 78, 55 88 Z" fill="#0B0B0F"/>
+          <ellipse cx="82" cy="36" rx="14" ry="10" fill="#0B0B0F"/>
+          <path d="M94 31 C98 34, 97 40, 92 43" stroke="${light}" stroke-width="1" fill="none" opacity="0.7"/>
+          <path d="M97 45 C105 51, 109 64, 107 82" stroke="${light}" stroke-width="1.3" fill="none" opacity="0.85"/>
+
+          <!-- Cejas, ojos y gafas -->
+          <path d="M61 77 Q68 74.5 76 77" stroke="#0E0B0A" stroke-width="1.6" fill="none" opacity="0.6"/>
+          <path d="M84 77 Q91 74 99 77" stroke="#1A1411" stroke-width="1.7" fill="none"/>
+          <ellipse cx="69" cy="86" rx="3" ry="1.5" fill="#050404" opacity="0.8"/>
+          <ellipse cx="91" cy="86" rx="3.2" ry="1.6" fill="#1A1210"/>
+          <circle cx="92" cy="85.6" r="0.6" fill="#FFF1DC" opacity="0.8"/>
+          <g fill="#FFFFFF" fill-opacity="0.04" stroke="#060608" stroke-width="1.8">
+            <rect x="60.5" y="80" width="16.5" height="11" rx="2.5"/>
+            <rect x="83" y="80" width="16.5" height="11" rx="2.5"/>
+          </g>
+          <path d="M77 84 Q80 82.5 83 84" stroke="#060608" stroke-width="1.6" fill="none"/>
+          <path d="M99.5 83 L104 81" stroke="#060608" stroke-width="1.6"/>
+          <line x1="90" y1="82" x2="96.5" y2="86.5" stroke="#FFE7C2" stroke-width="1.2" opacity="0.75"/>
+          <line x1="64" y1="82.5" x2="67" y2="84.5" stroke="#FFE7C2" stroke-width="0.8" opacity="0.2"/>
+
+          <!-- Nariz y boca -->
+          <path d="M80 88 C79 95, 77 100, 77 103 C79 105, 83 105, 85 103" stroke="#2A201C" stroke-width="1.1" fill="none"/>
+          <path d="M80 89 C79 95, 77 100, 77 103 L71 103 C73 98, 76 93, 80 89 Z" fill="#000" opacity="0.25"/>
+          <path d="M73 112 Q80 114.5 88 111.5" stroke="#5E2B28" stroke-width="1.7" fill="none"/>
+          <path d="M78 115.5 Q83 116.5 87 114" stroke="#C9A58A" stroke-width="0.8" fill="none" opacity="0.6"/>
+
+          <!-- Contraluz en el borde iluminado -->
+          <path d="M103 80 L101 99 C98 117, 89 125, 80 125" stroke="${light}" stroke-width="1.1" fill="none" opacity="0.75"/>
+          <path d="M98 143 C120 150, 138 166, 143 196" stroke="${light}" stroke-width="1.3" fill="none" opacity="0.8"/>
+
+          <!-- Persiana proyectada -->
+          <g fill="${light}" opacity="${broken ? 0.07 : 0.06}">
+            <polygon points="160,40 160,50 0,92 0,82"/><polygon points="160,62 160,72 0,114 0,104"/>
+            <polygon points="160,84 160,94 0,136 0,126"/><polygon points="160,106 160,116 0,158 0,148"/>
+          </g>
+
+          ${broken ? '<rect width="160" height="200" fill="#D13B3D" opacity="0.14"/>' : ''}
+          <rect width="160" height="200" fill="url(#${k}-vig)"/>
+          <rect width="160" height="200" filter="url(#${k}-grain)"/>
+          <rect x="4" y="4" width="152" height="192" fill="none" stroke="${rim}" stroke-opacity="0.4" stroke-width="1"/>
+          <text x="10" y="190" fill="${rim}" font-family="monospace" font-size="9">SUJETO 01 // NEUROFORENSE</text>
         </g>
-        <path d="M71 108 Q80 111 89 107" stroke="#3B2323" stroke-width="2" fill="none"/>
-        <text x="10" y="190" fill="${rim}" font-family="monospace" font-size="9">SUJETO 01 // NEUROFORENSE</text>
       </svg>`;
     }
 
@@ -1457,17 +1537,173 @@
       </svg>`;
     }
     if (roomId === 'boveda') {
-      return `<svg class="scene-banner-art" viewBox="0 0 800 180" preserveAspectRatio="xMidYMid slice">
-        <rect width="800" height="180" fill="#0C0D11"/>
-        <rect x="60" y="18" width="680" height="145" fill="#12141B" stroke="#2D3240" stroke-width="2"/>
-        <rect x="110" y="34" width="210" height="92" fill="#08090C" stroke="#3F4759"/>
-        <line x1="125" y1="45" x2="170" y2="115" stroke="rgba(255,255,255,0.08)" stroke-width="10"/>
-        <rect x="370" y="88" width="210" height="16" fill="#232733" stroke="#4B5563"/>
-        <rect x="390" y="104" width="12" height="58" fill="#1B1E28"/><rect x="550" y="104" width="12" height="58" fill="#1B1E28"/>
-        <ellipse cx="465" cy="85" rx="45" ry="12" fill="#9E2A2B" opacity="0.45"/>
-        <rect x="520" y="76" width="28" height="11" fill="#E09F3E" opacity="0.8"/>
-        <circle cx="675" cy="88" r="34" fill="#181B24" stroke="#E09F3E" stroke-width="2" stroke-dasharray="6 4"/>
-        <circle cx="675" cy="88" r="10" fill="#9E2A2B"/>
+      // La Bóveda: cámara de hormigón a la luz de una sola lámpara. Lo esencial va al centro
+      // (x 215–585), que es lo que se ve en el teléfono.
+      return `<svg class="scene-banner-art" viewBox="0 0 800 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="La Bóveda: un cadáver con bata blanca junto al escritorio, un expediente calcinado y la puerta biométrica entreabierta">
+        <defs>
+          <linearGradient id="bv-wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#171A22"/><stop offset="1" stop-color="#0B0C10"/>
+          </linearGradient>
+          <linearGradient id="bv-floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#121419"/><stop offset="1" stop-color="#060709"/>
+          </linearGradient>
+          <linearGradient id="bv-cone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F2B35A" stop-opacity="0.34"/>
+            <stop offset="0.7" stop-color="#E09F3E" stop-opacity="0.08"/>
+            <stop offset="1" stop-color="#E09F3E" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="bv-pool" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#E09F3E" stop-opacity="0.28"/><stop offset="1" stop-color="#E09F3E" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="bv-bulb" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#FFE3B0" stop-opacity="0.95"/><stop offset="0.35" stop-color="#F2B35A" stop-opacity="0.35"/><stop offset="1" stop-color="#E09F3E" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="bv-coat" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#3A3B40"/><stop offset="0.55" stop-color="#A9A69F"/><stop offset="1" stop-color="#5B5A57"/>
+          </linearGradient>
+          <linearGradient id="bv-glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#0A0D13"/><stop offset="1" stop-color="#030406"/>
+          </linearGradient>
+          <linearGradient id="bv-corridor" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#93C5FD" stop-opacity="0.32"/><stop offset="1" stop-color="#93C5FD" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="bv-vig" cx="0.5" cy="0.45" r="0.75">
+            <stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.78"/>
+          </radialGradient>
+          <filter id="bv-smoke" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+          <filter id="bv-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+          <filter id="bv-grain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0"/>
+          </filter>
+        </defs>
+
+        <!-- Muro de hormigón: juntas de encofrado y agujeros de anclaje -->
+        <rect width="800" height="180" fill="url(#bv-wall)"/>
+        <g stroke="#232733" stroke-width="1">
+          <line x1="0" y1="52" x2="800" y2="52"/><line x1="0" y1="98" x2="800" y2="98"/>
+          <line x1="120" y1="0" x2="120" y2="142"/><line x1="280" y1="0" x2="280" y2="142"/>
+          <line x1="440" y1="0" x2="440" y2="142"/><line x1="600" y1="0" x2="600" y2="142"/>
+        </g>
+        <g fill="#07080B">
+          <circle cx="160" cy="26" r="1.6"/><circle cx="240" cy="26" r="1.6"/><circle cx="320" cy="26" r="1.6"/><circle cx="400" cy="26" r="1.6"/><circle cx="480" cy="26" r="1.6"/><circle cx="560" cy="26" r="1.6"/><circle cx="640" cy="26" r="1.6"/><circle cx="720" cy="26" r="1.6"/>
+          <circle cx="160" cy="75" r="1.6"/><circle cx="240" cy="75" r="1.6"/><circle cx="320" cy="75" r="1.6"/><circle cx="480" cy="75" r="1.6"/><circle cx="560" cy="75" r="1.6"/><circle cx="720" cy="75" r="1.6"/>
+          <circle cx="160" cy="120" r="1.6"/><circle cx="320" cy="120" r="1.6"/><circle cx="480" cy="120" r="1.6"/><circle cx="560" cy="120" r="1.6"/>
+        </g>
+
+        <!-- Suelo -->
+        <polygon points="0,142 800,142 800,180 0,180" fill="url(#bv-floor)"/>
+        <g stroke="#1B1E26" stroke-width="1">
+          <line x1="400" y1="142" x2="250" y2="180"/><line x1="400" y1="142" x2="550" y2="180"/>
+          <line x1="400" y1="142" x2="80" y2="180"/><line x1="400" y1="142" x2="720" y2="180"/>
+        </g>
+
+        <!-- Vidrio polarizado (izquierda) con vaho y un reflejo que no debería estar ahí -->
+        <rect x="34" y="12" width="196" height="120" fill="url(#bv-glass)" stroke="#3B4252" stroke-width="2"/>
+        <g opacity="0.16" filter="url(#bv-soft)">
+          <ellipse cx="150" cy="68" rx="15" ry="19" fill="#C9B79F"/>
+          <path d="M118 132 C122 100, 178 100, 182 132 Z" fill="#C9B79F"/>
+        </g>
+        <rect x="157" y="57" width="8" height="7" rx="1" fill="#F3F4F6" opacity="0.14"/>
+        <g stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="12">
+          <line x1="60" y1="12" x2="110" y2="132"/><line x1="170" y1="12" x2="200" y2="90"/>
+        </g>
+        <ellipse cx="96" cy="100" rx="70" ry="26" fill="#DDE3EA" opacity="0.07" filter="url(#bv-smoke)"/>
+
+        <!-- Rejilla acústica desplazada (salida por el conducto) -->
+        <rect x="236" y="120" width="40" height="22" fill="#050608" stroke="#2B3140"/>
+        <g transform="rotate(-9 256 131)">
+          <rect x="246" y="115" width="40" height="22" fill="#1A1D25" stroke="#4B5563"/>
+          <g stroke="#0B0D12" stroke-width="1.4"><line x1="250" y1="120" x2="282" y2="120"/><line x1="250" y1="125" x2="282" y2="125"/><line x1="250" y1="130" x2="282" y2="130"/></g>
+        </g>
+        <path d="M240 140 L228 152 M246 141 L236 156" stroke="#3B4252" stroke-width="1" opacity="0.7"/>
+
+        <!-- Lámpara colgante y su cono de luz -->
+        <line x1="400" y1="0" x2="400" y2="20" stroke="#2F3542" stroke-width="1.5"/>
+        <polygon points="389,20 411,20 418,30 382,30" fill="#1C1F27" stroke="#3B4252"/>
+        <polygon points="384,30 416,30 512,150 288,150" fill="url(#bv-cone)"/>
+        <ellipse cx="400" cy="31" rx="26" ry="10" fill="url(#bv-bulb)"/>
+        <ellipse cx="400" cy="150" rx="140" ry="14" fill="url(#bv-pool)"/>
+
+        <!-- Escritorio de acero -->
+        <rect x="318" y="96" width="186" height="8" fill="#2B2F3A" stroke="#4B5563" stroke-width="1"/>
+        <rect x="318" y="96" width="186" height="2" fill="#E09F3E" opacity="0.35"/>
+        <rect x="330" y="104" width="7" height="44" fill="#15171E"/>
+        <rect x="486" y="104" width="7" height="44" fill="#15171E"/>
+        <rect x="440" y="104" width="46" height="26" fill="#1A1D25" stroke="#2B3140"/>
+
+        <!-- Expediente calcinado, brasas y humo -->
+        <path d="M356 96 L362 90 L374 92 L380 88 L396 91 L402 96 Z" fill="#0A0807"/>
+        <path d="M362 90 L374 92 L380 88 L396 91" fill="none" stroke="#E0662B" stroke-width="1.2" opacity="0.85"/>
+        <circle cx="371" cy="93" r="1.2" fill="#FF8A3D"/><circle cx="389" cy="92" r="1" fill="#FFB067"/>
+        <g fill="#8A8F99" filter="url(#bv-smoke)" opacity="0.32">
+          <path d="M372 90 C362 74, 380 64, 364 50 C350 38, 356 26, 340 16 L356 14 C368 24, 366 36, 378 48 C392 62, 382 74, 390 90 Z"/>
+        </g>
+        <g fill="#B6BBC4" filter="url(#bv-soft)" opacity="0.18">
+          <path d="M380 88 C376 76, 388 68, 378 56 C372 48, 374 40, 366 32 L372 31 C380 40, 380 48, 386 56 C396 68, 386 76, 386 88 Z"/>
+        </g>
+
+        <!-- Grabadora con el casete -->
+        <rect x="452" y="84" width="38" height="12" rx="1.5" fill="#20232C" stroke="#4B5563"/>
+        <rect x="460" y="86.5" width="20" height="6" fill="#0B0D12"/>
+        <circle cx="465" cy="89.5" r="1.8" fill="none" stroke="#9CA3AF" stroke-width="0.8"/>
+        <circle cx="475" cy="89.5" r="1.8" fill="none" stroke="#9CA3AF" stroke-width="0.8"/>
+        <circle cx="486" cy="88" r="1" fill="#F2B35A"/>
+
+        <!-- El cadáver con la bata de Valdés: rostro calcinado en sombra, brazo hacia la luz -->
+        <ellipse cx="316" cy="163" rx="98" ry="9" fill="#000" opacity="0.55"/>
+        <path d="M232 158 C240 152, 280 150, 300 152 L300 166 C280 168, 246 168, 234 165 Z" fill="#16171C"/>
+        <ellipse cx="229" cy="157" rx="5" ry="4" fill="#0B0C10"/><ellipse cx="231" cy="165" rx="5" ry="4" fill="#0B0C10"/>
+        <path d="M300 151 L276 156 L280 169 L304 166 Z" fill="#8C8A85"/>
+        <path d="M296 150 C320 144, 352 143, 372 147 C379 151, 379 160, 372 164 C350 168, 320 168, 296 166 Z" fill="url(#bv-coat)"/>
+        <path d="M330 145 L334 167 M356 145 L360 166" stroke="#2B2C30" stroke-width="1.1" opacity="0.55"/>
+        <path d="M372 147 C376 150, 377 156, 374 160" stroke="#D9D6D0" stroke-width="1.2" fill="none" opacity="0.7"/>
+        <ellipse cx="387" cy="153" rx="10" ry="8.5" fill="#0B0A0A"/>
+        <ellipse cx="387" cy="153" rx="14" ry="12" fill="#2A140D" opacity="0.45" filter="url(#bv-soft)"/>
+        <path d="M366 160 C372 166, 381 170, 391 171" stroke="#9A978F" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <path d="M393 171 C398 172, 403 171, 407 169" stroke="#B49A85" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        <!-- Reloj roto detenido a las 23:12 -->
+        <circle cx="390" cy="170" r="5.4" fill="#0E1015" stroke="#C9A35E" stroke-width="1.2"/>
+        <line x1="390" y1="170" x2="388.4" y2="166.4" stroke="#F3F4F6" stroke-width="0.9"/>
+        <line x1="390" y1="170" x2="394.4" y2="168.6" stroke="#F3F4F6" stroke-width="0.7"/>
+        <path d="M386 167 L393 173 M389 165 L391 169" stroke="#FFFFFF" stroke-width="0.4" opacity="0.7"/>
+        <!-- Anillo de sello -->
+        <circle cx="405" cy="169.5" r="1.4" fill="#E09F3E"/>
+
+        <!-- Marcadores de evidencia forense -->
+        <g font-family="monospace" font-size="7" font-weight="bold" text-anchor="middle">
+          <polygon points="414,166 422,166 418,157" fill="#E0B54A"/><text x="418" y="165" fill="#111">1</text>
+          <polygon points="344,96 352,96 348,87" fill="#E0B54A"/><text x="348" y="95" fill="#111">2</text>
+          <polygon points="282,150 290,150 286,141" fill="#E0B54A"/><text x="286" y="149" fill="#111">3</text>
+        </g>
+
+        <!-- Archivador ignífugo con teclado -->
+        <rect x="532" y="62" width="50" height="86" fill="#1B1F28" stroke="#3B4252"/>
+        <rect x="532" y="62" width="2" height="86" fill="#E09F3E" opacity="0.25"/>
+        <line x1="532" y1="90" x2="582" y2="90" stroke="#0B0D12"/><line x1="532" y1="118" x2="582" y2="118" stroke="#0B0D12"/>
+        <rect x="550" y="72" width="14" height="10" fill="#0B0D12" stroke="#4B5563" stroke-width="0.8"/>
+        <circle cx="560" cy="77" r="1" fill="#4ADE80"/>
+        <rect x="522" y="94" width="50" height="24" fill="#232733" stroke="#4B5563"/>
+        <line x1="540" y1="106" x2="554" y2="106" stroke="#9CA3AF" stroke-width="1.5"/>
+
+        <!-- Puerta biométrica entreabierta: luz fría del corredor -->
+        <rect x="628" y="22" width="112" height="120" fill="#050608" stroke="#2D3240" stroke-width="2"/>
+        <polygon points="628,142 740,142 800,180 600,180" fill="url(#bv-corridor)" opacity="0.6"/>
+        <rect x="630" y="24" width="40" height="116" fill="url(#bv-corridor)"/>
+        <ellipse cx="712" cy="82" rx="30" ry="58" fill="#2A2F3B" stroke="#4B5563" stroke-width="2"/>
+        <ellipse cx="712" cy="82" rx="21" ry="44" fill="#1C2029" stroke="#3B4252"/>
+        <g fill="#5B6375"><circle cx="712" cy="30" r="2"/><circle cx="712" cy="134" r="2"/><circle cx="688" cy="82" r="2"/><circle cx="736" cy="82" r="2"/></g>
+        <path d="M704 82 L720 82 M712 70 L712 94" stroke="#6B7280" stroke-width="2"/>
+        <rect x="610" y="70" width="12" height="20" fill="#0B0D12" stroke="#4B5563"/>
+        <circle cx="616" cy="76" r="2" fill="#F87171"/><circle cx="616" cy="76" r="5" fill="#F87171" opacity="0.25"/>
+
+        <!-- Partículas de polvo en la luz -->
+        <g fill="#FFE3B0" opacity="0.5">
+          <circle cx="372" cy="58" r="0.7"/><circle cx="418" cy="72" r="0.6"/><circle cx="436" cy="110" r="0.7"/><circle cx="352" cy="118" r="0.6"/><circle cx="401" cy="96" r="0.5"/><circle cx="454" cy="128" r="0.6"/>
+        </g>
+
+        <rect width="800" height="180" fill="url(#bv-vig)"/>
+        <rect width="800" height="180" filter="url(#bv-grain)"/>
       </svg>`;
     }
     if (roomId === 'salon') {
