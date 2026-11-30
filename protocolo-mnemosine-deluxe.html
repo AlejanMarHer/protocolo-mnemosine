@@ -27,6 +27,7 @@
       --font-mono: 'JetBrains Mono', 'Courier New', monospace;
       --font-serif: 'Cormorant Garamond', Georgia, serif;
       --font-sans: 'Inter', system-ui, sans-serif;
+      color-scheme: dark;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -63,7 +64,9 @@
       z-index: 9998;
     }
 
-    body.glitch-active {
+    /* La sacudida va en cabecera y área de juego: en body rompería los elementos fijos. */
+    body.glitch-active > header,
+    body.glitch-active > .workspace {
       animation: glitchShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
       filter: contrast(1.3) saturate(1.45);
     }
@@ -219,6 +222,9 @@
       grid-template-columns: 275px 1fr 315px;
       min-height: calc(100vh - 58px);
     }
+
+    /* Evita que contenido ancho (tablas, plano) ensanche las columnas y desborde la página. */
+    .workspace > * { min-width: 0; }
 
     @media (max-width: 1180px) {
       .workspace { grid-template-columns: 245px 1fr; }
@@ -878,7 +884,7 @@
       position: fixed;
       inset: 0;
       background: rgba(5, 6, 8, 0.92);
-      z-index: 900;
+      z-index: 2100;
       display: none;
       align-items: center;
       justify-content: center;
@@ -988,11 +994,20 @@
       .mobile-dock button.dock-tribunal { color: #FCA5A5; }
       .mobile-dock button:disabled { color: var(--text-dim); opacity: 0.5; cursor: not-allowed; }
 
+      .map-container { overflow-x: auto; padding: 0.6rem; }
+      .map-svg { min-width: 640px; }
       .narration-bar { bottom: calc(72px + env(safe-area-inset-bottom)); }
       .glitch-toast {
         left: 0.75rem; right: 0.75rem; max-width: none;
         bottom: calc(72px + env(safe-area-inset-bottom));
       }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body.glitch-active > header, body.glitch-active > .workspace { animation: none; }
+      .hotspot-card:hover { transform: none; }
+      .result-box, .glitch-toast.show { animation: none; }
+      #rain-canvas { display: none; }
     }
   </style>
 </head>
@@ -1172,6 +1187,7 @@
   }
   resizeRain();
   window.addEventListener('resize', resizeRain);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function animateRain() {
     rCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
     rCtx.strokeStyle = 'rgba(180, 198, 224, 0.35)';
@@ -1187,7 +1203,7 @@
     rCtx.stroke();
     requestAnimationFrame(animateRain);
   }
-  animateRain();
+  if (!reduceMotion) animateRain();
 
   /* =========================================================================
      AUDIO ENGINE (PROCEDURAL RAIN + SFX) & NARRATOR (WEB SPEECH API)
@@ -2098,7 +2114,7 @@
         <h2 class="scene-title">Plano Arquitectónico de la Mansión</h2>
       </div>
       <div class="hint-line">
-        Haz clic en cualquier zona del plano brutalista para desplazarte inmediatamente. Las rutas ocultas se actualizarán conforme halles evidencias físicas.
+        Toca o haz clic en cualquier zona del plano para desplazarte. En el teléfono, desliza el plano hacia los lados. Las rutas ocultas aparecerán conforme halles evidencias físicas.
       </div>
       <div class="map-container">
         <svg class="map-svg" viewBox="0 0 860 470">
@@ -3084,6 +3100,24 @@
     }
   });
 
+  // Confirmación propia (algunos visores bloquean confirm() del navegador).
+  function confirmInGame({ title, text, yes, onYes }) {
+    const card = document.getElementById('modal-card');
+    card.className = 'modal-card';
+    card.innerHTML = `
+      <span class="scene-meta">CONFIRMAR ACCIÓN</span>
+      <h2 class="scene-title" style="font-size:1.6rem;">${title}</h2>
+      <div class="narrative-box" style="font-size:1.1rem;">${text}</div>
+      <div style="display:flex; justify-content:flex-end; flex-wrap:wrap; gap:0.6rem;">
+        <button class="btn-small" id="btn-confirm-no" style="padding:0.7rem 1rem;">CANCELAR</button>
+        <button class="primary-btn blood" id="btn-confirm-yes">${yes}</button>
+      </div>
+    `;
+    document.getElementById('modal-backdrop').classList.add('open');
+    document.getElementById('btn-confirm-no').onclick = closeModal;
+    document.getElementById('btn-confirm-yes').onclick = () => { closeModal(); onYes(); };
+  }
+
   function resetGame() {
     closeModal();
     state = createInitialState();
@@ -3141,12 +3175,19 @@
   };
 
   document.getElementById('btn-start-fresh').onclick = () => {
-    if (!confirm('¿Empezar un expediente nuevo? Se borrará la partida guardada (los finales descubiertos se conservan).')) return;
-    resetGame();
-    document.getElementById('splash-save-line').hidden = true;
-    document.getElementById('btn-start-fresh').hidden = true;
-    document.getElementById('btn-start-game').textContent = 'ABRIR EXPEDIENTE (CON SONIDO Y NARRACIÓN)';
-    document.getElementById('btn-start-silent').textContent = 'INICIAR EN SILENCIO';
+    confirmInGame({
+      title: '¿Empezar un expediente nuevo?',
+      text: 'Se borrará la partida guardada. Los finales descubiertos se conservan en tu galería.',
+      yes: 'EMPEZAR DE CERO',
+      onYes: () => {
+        resetGame();
+        document.getElementById('splash-save-line').hidden = true;
+        document.getElementById('btn-start-fresh').hidden = true;
+        document.getElementById('btn-start-game').textContent = 'ABRIR EXPEDIENTE (CON SONIDO Y NARRACIÓN)';
+        document.getElementById('btn-start-silent').textContent = 'INICIAR EN SILENCIO';
+        document.getElementById('btn-start-game').focus();
+      }
+    });
   };
 
   document.getElementById('btn-rain').onclick = () => {
@@ -3184,7 +3225,12 @@
   document.getElementById('btn-open-tribunal').onclick = openTribunalModal;
 
   document.getElementById('btn-reset').onclick = () => {
-    if (confirm('¿Reiniciar el expediente actual? (Los finales descubiertos se conservarán en tu galería).')) resetGame();
+    confirmInGame({
+      title: '¿Reiniciar el expediente?',
+      text: 'Perderás las pruebas, coartadas y anomalías de esta partida. Los finales descubiertos se conservan en tu galería.',
+      yes: 'REINICIAR',
+      onYes: resetGame
+    });
   };
 
   document.getElementById('inspector-notes').addEventListener('input', (e) => {
