@@ -85,7 +85,10 @@
       position: fixed;
       inset: 0;
       z-index: 2000;
-      background: radial-gradient(circle at 50% 35%, #161922 0%, #07080B 75%);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(7, 8, 11, 0.55) 0%, rgba(7, 8, 11, 0.92) 78%),
+        url("imagenes/portada.webp") center / cover no-repeat,
+        #07080B;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -391,6 +394,7 @@
     }
     .portrait-photo.broken .portrait-caption { color: #F87171; }
     .portrait-thumb .portrait-caption, .id-photo-box .portrait-caption { display: none; }
+    .id-photo-box .portrait-photo::after { inset: 2px; }
 
     .scene-banner-overlay {
       padding: 1rem 1.25rem;
@@ -1351,155 +1355,35 @@
   /* =========================================================================
      NOIR SVG PORTRAITS & SCENE ILLUSTRATIONS
      ========================================================================= */
+  // Ilustraciones generadas con Blueprint Studio (estilo "Protocolo Mnemosine — Noir"), en imagenes/.
+  const PORTRAITS = {
+    clara:        { src: 'retrato-clara.webp',  alt: 'Retrato de la Dra. Clara Sotomayor', caption: 'SUJETO 01 // NEUROFORENSE' },
+    mateo:        { src: 'retrato-mateo.webp',  alt: 'Retrato de Mateo Valdés', caption: 'SUJETO 02 // HEREDERO' },
+    hector:       { src: 'retrato-hector.webp', alt: 'Retrato del comisario (r) Héctor Roldán', caption: 'SUJETO 03 // SEGURIDAD' },
+    elena:        { src: 'retrato-elena.webp',  alt: 'Retrato de Elena Varga', caption: 'SUJETO 04 // PRENSA' },
+    mora_damaged: { src: 'foto-mora.webp',      alt: 'Foto de la credencial de Elías Mora, ilegible por la lluvia', caption: 'ILEGIBLE' }
+  };
+
+  const SCENES = {
+    sedan:     { src: 'escena-sedan.webp',     alt: 'Un sedán estrellado contra un pino frente a la reja del Instituto San Marcos, bajo la tormenta' },
+    boveda:    { src: 'escena-boveda.webp',    alt: 'La Bóveda: un cadáver con bata blanca junto al escritorio, un expediente calcinado bajo la lámpara y la puerta biométrica entreabierta' },
+    salon:     { src: 'escena-salon.webp',     alt: 'La sala de estar en penumbra, con cuatro siluetas esperando en sillones frente a la consola' },
+    seguridad: { src: 'escena-seguridad.webp', alt: 'El sótano técnico: el generador con su registrador, la caja de fibra óptica cortada y la enfermería' },
+    despensa:  { src: 'escena-despensa.webp',  alt: 'La despensa con el montaplatos, la licorera de coñac y dos copas, y la antesala con abrigos y una cámara' }
+  };
+
   function getPortraitSVG(id, broken = false) {
-    const rim = broken ? '#D13B3D' : '#E09F3E';
-    const grid = `
-      <defs>
-        <linearGradient id="bg_${id}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#171A22"/>
-          <stop offset="100%" stop-color="#08090C"/>
-        </linearGradient>
-      </defs>
-      <rect width="160" height="200" fill="url(#bg_${id})"/>
-      <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
-        <line x1="0" y1="40" x2="160" y2="40"/><line x1="0" y1="80" x2="160" y2="80"/>
-        <line x1="0" y1="120" x2="160" y2="120"/><line x1="0" y1="160" x2="160" y2="160"/>
-      </g>
-      <rect x="4" y="4" width="152" height="192" fill="none" stroke="${rim}" stroke-opacity="0.35" stroke-width="1"/>
-    `;
-
-    if (id === 'mora_damaged') {
-      return `<svg viewBox="0 0 160 200" width="100%" height="100%">
-        ${grid}
-        <ellipse cx="80" cy="86" rx="30" ry="36" fill="#2A2F3D" opacity="0.55"/>
-        <path d="M35 190 C38 145, 122 145, 125 190 Z" fill="#1F2430" opacity="0.7"/>
-        <path d="M40 60 Q78 95 115 58 Q108 118 65 135 Q42 108 40 60 Z" fill="#7F1D1D" opacity="0.75"/>
-        <path d="M22 110 L135 45" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="4 3" opacity="0.5"/>
-        <text x="14" y="185" fill="#FCA5A5" font-family="monospace" font-size="11">ILEGIBLE</text>
-      </svg>`;
-    }
-
-    if (id === 'clara') {
-      return `<div class="portrait-photo ${broken ? 'broken' : ''}">
-        <img src="imagenes/retrato-clara.webp" alt="Retrato de la Dra. Clara Sotomayor" decoding="async" />
-        <span class="portrait-caption">SUJETO 01 // NEUROFORENSE</span>
+    const p = PORTRAITS[id];
+    if (!p) return '';
+    return `<div class="portrait-photo ${broken ? 'broken' : ''}">
+        <img src="imagenes/${p.src}" alt="${p.alt}" decoding="async" />
+        <span class="portrait-caption">${p.caption}</span>
       </div>`;
-    }
-
-    if (id === 'mateo') {
-      return `<svg viewBox="0 0 160 200" width="100%" height="100%">
-        ${grid}
-        <path d="M24 200 L38 142 L68 134 L92 134 L122 142 L136 200 Z" fill="#1C1F28" stroke="${rim}" stroke-width="1.2"/>
-        <polygon points="62,134 80,164 98,134" fill="#0B0D12"/>
-        <rect x="70" y="120" width="20" height="22" fill="#B5AFA6"/>
-        <path d="M54 74 C54 46, 106 46, 106 74 L103 102 C100 120, 91 128, 80 128 C69 128, 60 120, 57 102 Z" fill="#CCC6BC"/>
-        <path d="M54 74 L80 48 L80 128 C69 128, 60 120, 57 102 Z" fill="#7D7870" opacity="0.5"/>
-        <path d="M48 70 C48 38, 110 34, 112 68 L104 54 L90 58 L76 50 L56 62 Z" fill="#1A1715"/>
-        <line x1="60" y1="78" x2="74" y2="81" stroke="#111" stroke-width="2.5"/>
-        <line x1="86" y1="81" x2="100" y2="78" stroke="#111" stroke-width="2.5"/>
-        <circle cx="67" cy="85" r="2.2" fill="#111"/><circle cx="93" cy="85" r="2.2" fill="#111"/>
-        <path d="M72 109 L88 107" stroke="#2D2322" stroke-width="2"/>
-        <text x="10" y="190" fill="${rim}" font-family="monospace" font-size="9">SUJETO 02 // HEREDERO</text>
-      </svg>`;
-    }
-
-    if (id === 'hector') {
-      return `<svg viewBox="0 0 160 200" width="100%" height="100%">
-        ${grid}
-        <path d="M18 200 L30 140 L65 130 L95 130 L130 140 L142 200 Z" fill="#1B2129" stroke="${rim}" stroke-width="1.3"/>
-        <path d="M52 136 L68 170 M108 136 L92 170" stroke="#374151" stroke-width="3"/>
-        <rect x="66" y="118" width="28" height="22" fill="#A89F96"/>
-        <path d="M50 68 C50 42, 110 42, 110 68 L108 104 C105 122, 95 129, 80 129 C65 129, 55 122, 52 104 Z" fill="#C4B9AD"/>
-        <path d="M50 68 L80 42 L80 129 C65 129, 55 122, 52 104 Z" fill="#6E6760" opacity="0.5"/>
-        <path d="M50 64 C52 40, 108 40, 110 64 C102 52, 58 52, 50 64 Z" fill="#6B7280"/>
-        <path d="M58 104 C62 124, 98 124, 102 104 L96 112 L64 112 Z" fill="#4B5563" opacity="0.65"/>
-        <line x1="59" y1="77" x2="75" y2="79" stroke="#1F2937" stroke-width="3"/>
-        <line x1="85" y1="79" x2="101" y2="77" stroke="#1F2937" stroke-width="3"/>
-        <circle cx="67" cy="84" r="2.2" fill="#111"/><circle cx="93" cy="84" r="2.2" fill="#111"/>
-        <path d="M70 107 Q80 104 90 107" stroke="#271F1D" stroke-width="2.2" fill="none"/>
-        <text x="10" y="190" fill="${rim}" font-family="monospace" font-size="9">SUJETO 03 // SEGURIDAD</text>
-      </svg>`;
-    }
-
-    if (id === 'elena') {
-      return `<svg viewBox="0 0 160 200" width="100%" height="100%">
-        ${grid}
-        <path d="M40 62 C36 98, 40 135, 52 142 L108 142 C120 135, 124 98, 120 62 C116 36, 44 36, 40 62 Z" fill="#15161C"/>
-        <path d="M30 200 C38 148, 56 138, 80 138 C104 138, 122 148, 130 200 Z" fill="#231D22" stroke="${rim}" stroke-width="1.2"/>
-        <path d="M54 74 C54 46, 106 46, 106 74 L103 99 C100 118, 90 127, 80 127 C70 127, 60 118, 57 99 Z" fill="#D1C7BE"/>
-        <path d="M54 74 L80 46 L80 127 C70 127, 60 118, 57 99 Z" fill="#8A7F76" opacity="0.45"/>
-        <path d="M50 68 C52 44, 96 42, 108 66 C94 54, 68 52, 50 68 Z" fill="#15161C"/>
-        <circle cx="67" cy="84" r="2.5" fill="#111"/><circle cx="93" cy="84" r="2.5" fill="#111"/>
-        <path d="M60 77 L74 79 M86 79 L100 77" stroke="#111" stroke-width="1.8"/>
-        <path d="M72 108 Q80 112 88 108" stroke="#7F1D1D" stroke-width="2.2" fill="none"/>
-        <rect x="64" y="156" width="32" height="20" rx="2" fill="#0B0D12" stroke="#9CA3AF" stroke-width="1.2"/>
-        <circle cx="80" cy="166" r="6" fill="none" stroke="${rim}" stroke-width="1.5"/>
-        <text x="10" y="190" fill="${rim}" font-family="monospace" font-size="9">SUJETO 04 // PRENSA</text>
-      </svg>`;
-    }
-
-    return '';
   }
 
   function getSceneArtSVG(roomId) {
-    if (roomId === 'sedan') {
-      return `<svg class="scene-banner-art" viewBox="0 0 800 180" preserveAspectRatio="xMidYMid slice">
-        <defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0B0E16"/><stop offset="100%" stop-color="#171B24"/></linearGradient></defs>
-        <rect width="800" height="180" fill="url(#sky1)"/>
-        <polygon points="500,15 520,15 510,55 530,55 495,110 508,65 490,65" fill="#E09F3E" opacity="0.22"/>
-        <rect x="480" y="45" width="230" height="115" fill="#10131A" stroke="#2D3342"/>
-        <rect x="515" y="70" width="35" height="22" fill="#E09F3E" opacity="0.35"/>
-        <rect x="570" y="70" width="35" height="22" fill="#9E2A2B" opacity="0.45"/>
-        <rect x="625" y="70" width="35" height="22" fill="#E09F3E" opacity="0.2"/>
-        <path d="M120 165 L145 120 L255 118 L295 140 L315 165 Z" fill="#181C26" stroke="#4B5563" stroke-width="1.5"/>
-        <polygon points="305,146 430,130 430,170 305,158" fill="#E09F3E" opacity="0.16"/>
-        <polygon points="335,165 355,60 375,165" fill="#0B0F12" stroke="#243038"/>
-        <circle cx="170" cy="164" r="14" fill="#0A0B0E" stroke="#4B5563" stroke-width="2"/>
-        <circle cx="275" cy="164" r="14" fill="#0A0B0E" stroke="#4B5563" stroke-width="2"/>
-        <line x1="0" y1="166" x2="800" y2="166" stroke="#374151" stroke-width="2"/>
-      </svg>`;
-    }
-    if (roomId === 'boveda') {
-      return `<img class="scene-banner-art" src="imagenes/escena-boveda.webp" alt="La Bóveda: un cadáver con bata blanca junto al escritorio, un expediente calcinado bajo la lámpara y la puerta biométrica entreabierta" decoding="async" />`;
-    }
-    if (roomId === 'salon') {
-      return `<svg class="scene-banner-art" viewBox="0 0 800 180" preserveAspectRatio="xMidYMid slice">
-        <rect width="800" height="180" fill="#0E1016"/>
-        <rect x="40" y="20" width="140" height="140" fill="#151821" stroke="#2B3140"/>
-        <rect x="620" y="20" width="140" height="140" fill="#151821" stroke="#2B3140"/>
-        <g stroke="#2F3544" stroke-width="2">
-          <line x1="50" y1="55" x2="170" y2="55"/><line x1="50" y1="90" x2="170" y2="90"/><line x1="50" y1="125" x2="170" y2="125"/>
-        </g>
-        <ellipse cx="400" cy="40" rx="180" ry="70" fill="#E09F3E" opacity="0.08"/>
-        <rect x="275" y="110" width="250" height="44" fill="#191D26" stroke="#3F475A"/>
-        <circle cx="315" cy="82" r="15" fill="#111319" stroke="#E09F3E" stroke-opacity="0.5"/>
-        <circle cx="372" cy="82" r="15" fill="#111319" stroke="#E09F3E" stroke-opacity="0.5"/>
-        <circle cx="428" cy="82" r="15" fill="#111319" stroke="#E09F3E" stroke-opacity="0.5"/>
-        <circle cx="485" cy="82" r="15" fill="#111319" stroke="#E09F3E" stroke-opacity="0.5"/>
-      </svg>`;
-    }
-    if (roomId === 'seguridad') {
-      return `<svg class="scene-banner-art" viewBox="0 0 800 180" preserveAspectRatio="xMidYMid slice">
-        <rect width="800" height="180" fill="#0B0D11"/>
-        <rect x="70" y="55" width="210" height="95" fill="#171B22" stroke="#E09F3E" stroke-width="1.5"/>
-        <circle cx="135" cy="100" r="24" fill="#0B0D12" stroke="#E09F3E" stroke-width="2"/>
-        <line x1="135" y1="100" x2="148" y2="85" stroke="#F87171" stroke-width="2.5"/>
-        <rect x="330" y="38" width="165" height="112" fill="#131720" stroke="#3A4254"/>
-        <polyline points="348,110 380,110 392,70 408,130 422,95 475,95" fill="none" stroke="#4ADE80" stroke-width="2"/>
-        <rect x="545" y="65" width="180" height="85" fill="#161922" stroke="#9E2A2B" stroke-width="1.5"/>
-        <line x1="565" y1="105" x2="625" y2="105" stroke="#60A5FA" stroke-width="4"/>
-        <line x1="650" y1="105" x2="705" y2="105" stroke="#60A5FA" stroke-width="4"/>
-      </svg>`;
-    }
-    return `<svg class="scene-banner-art" viewBox="0 0 800 180" preserveAspectRatio="xMidYMid slice">
-      <rect width="800" height="180" fill="#0C0E13"/>
-      <rect x="130" y="32" width="150" height="125" fill="#151821" stroke="#E09F3E" stroke-width="1.5"/>
-      <rect x="150" y="52" width="110" height="82" fill="#0B0D12" stroke="#3B4252"/>
-      <rect x="370" y="102" width="290" height="14" fill="#1E222D" stroke="#4B5563"/>
-      <path d="M430 102 L438 68 L458 68 L466 102 Z" fill="#E09F3E" opacity="0.45"/>
-      <rect x="520" y="78" width="44" height="24" rx="3" fill="#111318" stroke="#9CA3AF"/>
-      <circle cx="542" cy="90" r="7" fill="none" stroke="#E09F3E" stroke-width="1.5"/>
-    </svg>`;
+    const sc = SCENES[roomId] || SCENES.despensa;
+    return `<img class="scene-banner-art" src="imagenes/${sc.src}" alt="${sc.alt}" decoding="async" />`;
   }
 
   /* =========================================================================

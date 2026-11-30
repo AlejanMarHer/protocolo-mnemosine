@@ -33,9 +33,8 @@ navegador elimina la partida.
 ## Detalles técnicos
 
 - HTML, CSS y JavaScript sin dependencias.
-- Ilustraciones: las escenas y retratos ya rehechos están en `imagenes/` (WebP), generados con
-  Blueprint Studio Asset Generator en estilo de novela gráfica noir; el resto siguen siendo SVG
-  dibujados en el propio archivo.
+- Ilustraciones: todas las escenas, retratos y la portada están en `imagenes/` (WebP), generadas con
+  Blueprint Studio Asset Generator en estilo de novela gráfica noir (Style "Protocolo Mnemosine — Noir").
 - La narración usa la síntesis de voz del navegador (Web Speech API); su calidad depende de las voces
   en español instaladas en el equipo.
 - El sonido ambiente y los efectos se generan con Web Audio API.
