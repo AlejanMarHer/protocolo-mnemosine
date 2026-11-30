@@ -7,7 +7,7 @@ muerto en una cámara hermética. Uno de los cuatro invitados lo hizo… o eso d
 ## Cómo jugar
 
 1. Abre `protocolo-mnemosine-deluxe.html` en un navegador moderno (Chrome, Edge, Safari o Firefox).
-   No necesita instalación ni servidor: es un único archivo.
+   No necesita instalación ni servidor; solo debe estar junto a la carpeta `imagenes/`.
 2. Elige **Abrir expediente** (con sonido y narración) o **Iniciar en silencio**.
 3. Investiga las salas, interroga a los sospechosos y consulta la terminal **S.I.L.A.S.**
 4. En el **Tablero de Contradicciones** cruza las pruebas para quebrar coartadas y confirmar anomalías.
@@ -32,7 +32,10 @@ navegador elimina la partida.
 
 ## Detalles técnicos
 
-- HTML, CSS y JavaScript sin dependencias; las ilustraciones son SVG generados en el propio archivo.
+- HTML, CSS y JavaScript sin dependencias.
+- Ilustraciones: las escenas y retratos ya rehechos están en `imagenes/` (WebP), generados con
+  Blueprint Studio Asset Generator en estilo de novela gráfica noir; el resto siguen siendo SVG
+  dibujados en el propio archivo.
 - La narración usa la síntesis de voz del navegador (Web Speech API); su calidad depende de las voces
   en español instaladas en el equipo.
 - El sonido ambiente y los efectos se generan con Web Audio API.
