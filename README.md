@@ -4,6 +4,8 @@ Aventura de detective noir en el navegador. Una tormenta aísla el Instituto For
 despiertas en tu sedán accidentado con una venda en la sien y un mensaje de un hombre que ya está
 muerto en una cámara hermética. Uno de los cuatro invitados lo hizo… o eso dice el expediente.
 
+**Jugar en línea:** https://protocolo-mnemosine.vercel.app
+
 ## Cómo jugar
 
 1. Abre `protocolo-mnemosine-deluxe.html` en un navegador moderno (Chrome, Edge, Safari o Firefox).
@@ -43,3 +45,9 @@ navegador elimina la partida.
   voz del navegador hasta que se vuelva a grabar.
 - El sonido ambiente y los efectos se generan con Web Audio API.
 - Las tipografías se cargan desde Google Fonts; sin conexión, el juego usa las fuentes del sistema.
+
+## Publicación
+
+Vercel publica automáticamente lo que llega a la rama `main` en https://protocolo-mnemosine.vercel.app
+(`vercel.json` hace que la dirección raíz abra el juego). Las demás ramas generan versiones de prueba.
+La carpeta `blender/` es material de trabajo y no se publica (`.vercelignore`).
